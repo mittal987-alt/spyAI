@@ -4,9 +4,11 @@ import {
   AlertTriangle,
   Boxes,
   CheckCircle2,
+  Cpu,
   FileSpreadsheet,
   FlaskConical,
   LayoutGrid,
+  Network,
   RefreshCw,
   Shield,
   X,
@@ -54,8 +56,12 @@ import { LLMTracingPanel } from "./components/LLMTracingPanel";
 import { AutonomousAgentsPanel } from "./components/AutonomousAgentsPanel";
 import { LLMJudgePanel } from "./components/LLMJudgePanel";
 import { VectorStorePanel } from "./components/VectorStorePanel";
+import RCAWorkspace from "./components/RCAWorkspace";
+import MultiAgentCenter from "./components/MultiAgentCenter";
+import ExperimentCenter from "./components/ExperimentCenter";
+import LLMOpsCenter from "./components/LLMOpsCenter";
 
-type MainTab = "overview" | "rag" | "drift" | "safety" | "models";
+type MainTab = "overview" | "rag" | "drift" | "safety" | "models" | "rca" | "agents" | "recovery" | "llmops";
 
 const humanTabs: { id: MainTab; label: string; icon: typeof LayoutGrid; subtitle: string }[] = [
   {
@@ -87,6 +93,30 @@ const humanTabs: { id: MainTab; label: string; icon: typeof LayoutGrid; subtitle
     label: "Models & Audit",
     icon: Boxes,
     subtitle: "Manage model versions, compliance reports and alert notifications",
+  },
+  {
+    id: "rca",
+    label: "Root Cause Analysis",
+    icon: AlertTriangle,
+    subtitle: "Investigate model degradation with AI-assisted evidence analysis",
+  },
+  {
+    id: "agents",
+    label: "Agent Center",
+    icon: Network,
+    subtitle: "LangGraph stateful multi-agent orchestration and human-in-the-loop safety gates",
+  },
+  {
+    id: "recovery",
+    label: "Recovery & Experiments",
+    icon: FlaskConical,
+    subtitle: "Train candidates, evaluate Champion vs. Challenger, and execute safe rollbacks",
+  },
+  {
+    id: "llmops",
+    label: "LLMOps & Reliability",
+    icon: Cpu,
+    subtitle: "Multi-provider traces, prompt studio, golden regressions, hallucination engine and cost intelligence",
   },
 ];
 
@@ -820,6 +850,56 @@ export default function App() {
                 <ExportReport />
               </section>
             )}
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 6: ROOT CAUSE ANALYSIS (PHASE 3)                           */}
+        {/* ============================================================== */}
+        {activeTab === "rca" && (
+          <div className="space-y-6">
+            <div className="border-b border-slate-800 pb-3">
+              <h2 className="text-base font-semibold text-white">AI-Powered Root Cause Analysis</h2>
+              <p className="text-xs text-slate-400">
+                Investigate model degradation using statistical evidence, automated hypotheses, and AI diagnostics.
+              </p>
+            </div>
+            <section id="rca-workspace" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <RCAWorkspace />
+            </section>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 7: MULTI-AGENT RELIABILITY SYSTEM (PHASE 4)               */}
+        {/* ============================================================== */}
+        {activeTab === "agents" && (
+          <div className="space-y-6">
+            <section id="multi-agent-center" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <MultiAgentCenter />
+            </section>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 8: MODEL RECOVERY & EXPERIMENTATION (PHASE 5)             */}
+        {/* ============================================================== */}
+        {activeTab === "recovery" && (
+          <div className="space-y-6">
+            <section id="experiment-center" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <ExperimentCenter />
+            </section>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 9: LLMOPS & RAG RELIABILITY (PHASE 6)                      */}
+        {/* ============================================================== */}
+        {activeTab === "llmops" && (
+          <div className="space-y-6">
+            <section id="llmops-center" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <LLMOpsCenter />
+            </section>
           </div>
         )}
       </main>

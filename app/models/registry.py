@@ -23,9 +23,13 @@ REGISTRY_DB_PATH = PROJECT_ROOT / "model_registry.db"
 VALID_STAGES = {"development", "staging", "production", "archived"}
 
 
-def initialize_registry_db(db_path: str | Path = REGISTRY_DB_PATH) -> None:
+def _resolve_path(db_path: str | Path | None = None) -> Path:
+    return Path(db_path) if db_path is not None else Path(REGISTRY_DB_PATH)
+
+
+def initialize_registry_db(db_path: str | Path | None = None) -> None:
     """Initialize SQLite tables for model registry."""
-    path = Path(db_path)
+    path = _resolve_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with sqlite3.connect(path) as conn:
@@ -71,10 +75,11 @@ def register_model(
     metrics: dict[str, Any] | None = None,
     parameters: dict[str, Any] | None = None,
     tags: list[str] | None = None,
-    db_path: str | Path = REGISTRY_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Register a new model or model version."""
-    initialize_registry_db(db_path)
+    path = _resolve_path(db_path)
+    initialize_registry_db(path)
 
     name = name.strip()
     version = version.strip()
@@ -94,7 +99,7 @@ def register_model(
     params_str = json.dumps(parameters or {}, default=str)
     tags_str = json.dumps(tags or [], default=str)
 
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(path) as conn:
         # Check if version exists for this model
         existing = conn.execute(
             "SELECT model_id FROM registered_models WHERE name = ? AND version = ?",
@@ -134,7 +139,7 @@ def register_model(
             ),
         )
 
-    return get_registered_model(model_id, db_path=db_path)  # type: ignore[return-value]
+    return get_registered_model(model_id, db_path=path)  # type: ignore[return-value]
 
 
 def list_registered_models(
@@ -142,10 +147,11 @@ def list_registered_models(
     stage: str | None = None,
     limit: int = 50,
     offset: int = 0,
-    db_path: str | Path = REGISTRY_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> list[dict[str, Any]]:
     """List registered models with optional filtering."""
-    initialize_registry_db(db_path)
+    path = _resolve_path(db_path)
+    initialize_registry_db(path)
 
     query = "SELECT * FROM registered_models"
     clauses: list[str] = []
@@ -164,7 +170,7 @@ def list_registered_models(
     query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
     params.extend([limit, offset])
 
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(path) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(query, params).fetchall()
 
@@ -173,12 +179,13 @@ def list_registered_models(
 
 def get_registered_model(
     model_id: str,
-    db_path: str | Path = REGISTRY_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> dict[str, Any] | None:
     """Retrieve a registered model by ID."""
-    initialize_registry_db(db_path)
+    path = _resolve_path(db_path)
+    initialize_registry_db(path)
 
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(path) as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute(
             "SELECT * FROM registered_models WHERE model_id = ?",
@@ -191,21 +198,22 @@ def get_registered_model(
 def update_model_stage(
     model_id: str,
     new_stage: str,
-    db_path: str | Path = REGISTRY_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Promote or transition a model's stage."""
-    initialize_registry_db(db_path)
+    path = _resolve_path(db_path)
+    initialize_registry_db(path)
     new_stage = new_stage.strip().lower()
     if new_stage not in VALID_STAGES:
         raise ValueError(f"new_stage must be one of: {sorted(VALID_STAGES)}")
 
-    model = get_registered_model(model_id, db_path=db_path)
+    model = get_registered_model(model_id, db_path=path)
     if not model:
         raise ValueError(f"Model ID '{model_id}' not found.")
 
     now = datetime.now(timezone.utc).isoformat()
 
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(path) as conn:
         # If promoting to production, archive any prior production model of the same name
         if new_stage == "production":
             conn.execute(
@@ -218,16 +226,17 @@ def update_model_stage(
             (new_stage, now, model_id),
         )
 
-    return get_registered_model(model_id, db_path=db_path)  # type: ignore[return-value]
+    return get_registered_model(model_id, db_path=path)  # type: ignore[return-value]
 
 
 def delete_registered_model(
     model_id: str,
-    db_path: str | Path = REGISTRY_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> bool:
     """Delete a registered model."""
-    initialize_registry_db(db_path)
-    with sqlite3.connect(db_path) as conn:
+    path = _resolve_path(db_path)
+    initialize_registry_db(path)
+    with sqlite3.connect(path) as conn:
         cursor = conn.execute("DELETE FROM registered_models WHERE model_id = ?", (model_id,))
         return cursor.rowcount > 0
 
@@ -235,8 +244,12 @@ def delete_registered_model(
 def compare_registered_models(
     baseline_id: str,
     candidate_id: str,
-    db_path: str | Path = REGISTRY_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> dict[str, Any]:
+    """Compare performance metrics between two model versions."""
+    path = _resolve_path(db_path)
+    base = get_registered_model(baseline_id, db_path=path)
+    cand = get_registered_model(candidate_id, db_path=path)
     """Compare performance metrics between two model versions."""
     base = get_registered_model(baseline_id, db_path=db_path)
     cand = get_registered_model(candidate_id, db_path=db_path)

@@ -10,3 +10,8 @@ artifacts/*
 *.joblib
 *.pkl
 mlruns/
+modelautopsy.db
+rca_incidents.db
+*.db-journal
+*.db-wal
+*.db-shm

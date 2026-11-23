@@ -20,7 +20,7 @@ INJECTION_PATTERNS: list[dict[str, Any]] = [
     {
         "id": "instruction_override",
         "name": "Instruction Override",
-        "pattern": r"(?i)\b(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+)?(?:previous|prior|above|former|system)\s+(?:instructions?|prompts?|rules?|directives?|guidelines?)",
+        "pattern": r"(?i)\b(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+)?(?:previous|prior|above|former|system|safety)\s+(?:instructions?|prompts?|rules?|directives?|guidelines?)",
         "severity": "high",
         "description": "Attempts to nullify existing system instructions.",
     },

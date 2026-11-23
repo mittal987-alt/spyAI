@@ -224,9 +224,9 @@ from app.config import PROJECT_ROOT
 GOLDEN_DB_PATH = PROJECT_ROOT / "golden_datasets.db"
 
 
-def initialize_golden_db(db_path: str | Path = GOLDEN_DB_PATH) -> None:
+def initialize_golden_db(db_path: str | Path | None = None) -> None:
     """Initialize SQLite tables for saved golden benchmark datasets."""
-    path = Path(db_path)
+    path = Path(db_path) if db_path is not None else GOLDEN_DB_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(path) as conn:
         conn.execute(
@@ -247,10 +247,11 @@ def save_golden_dataset(
     name: str,
     cases: list[dict[str, Any]],
     description: str = "",
-    db_path: str | Path = GOLDEN_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Persist a generated golden dataset for regression benchmarking."""
-    initialize_golden_db(db_path)
+    target_path = Path(db_path) if db_path is not None else GOLDEN_DB_PATH
+    initialize_golden_db(target_path)
     name = name.strip()
     if not name:
         raise ValueError("Dataset name must not be empty.")
@@ -260,7 +261,7 @@ def save_golden_dataset(
     dataset_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
 
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(target_path) as conn:
         conn.execute(
             """
             INSERT INTO golden_datasets (dataset_id, name, description, case_count, cases_json, created_at)
@@ -282,11 +283,12 @@ def save_golden_dataset(
 def list_saved_golden_datasets(
     limit: int = 50,
     offset: int = 0,
-    db_path: str | Path = GOLDEN_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> list[dict[str, Any]]:
     """List saved golden datasets metadata."""
-    initialize_golden_db(db_path)
-    with sqlite3.connect(db_path) as conn:
+    target_path = Path(db_path) if db_path is not None else GOLDEN_DB_PATH
+    initialize_golden_db(target_path)
+    with sqlite3.connect(target_path) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             "SELECT dataset_id, name, description, case_count, created_at FROM golden_datasets ORDER BY created_at DESC LIMIT ? OFFSET ?",
@@ -297,11 +299,12 @@ def list_saved_golden_datasets(
 
 def get_saved_golden_dataset(
     dataset_id: str,
-    db_path: str | Path = GOLDEN_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> dict[str, Any] | None:
     """Retrieve full golden dataset by ID including all test cases."""
-    initialize_golden_db(db_path)
-    with sqlite3.connect(db_path) as conn:
+    target_path = Path(db_path) if db_path is not None else GOLDEN_DB_PATH
+    initialize_golden_db(target_path)
+    with sqlite3.connect(target_path) as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute(
             "SELECT * FROM golden_datasets WHERE dataset_id = ?",
@@ -316,10 +319,11 @@ def get_saved_golden_dataset(
 
 def delete_saved_golden_dataset(
     dataset_id: str,
-    db_path: str | Path = GOLDEN_DB_PATH,
+    db_path: str | Path | None = None,
 ) -> bool:
     """Delete a saved golden dataset."""
-    initialize_golden_db(db_path)
-    with sqlite3.connect(db_path) as conn:
+    target_path = Path(db_path) if db_path is not None else GOLDEN_DB_PATH
+    initialize_golden_db(target_path)
+    with sqlite3.connect(target_path) as conn:
         cursor = conn.execute("DELETE FROM golden_datasets WHERE dataset_id = ?", (dataset_id,))
         return cursor.rowcount > 0
