@@ -1,0 +1,42 @@
+groups:
+  - name: modelautopsy_reliability_alerts
+    rules:
+      - alert: ModelAutopsyHigh5xxRate
+        expr: rate(modelautopsy_http_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          tier: platform
+        annotations:
+          summary: "Elevated 5xx HTTP server errors on ModelAutopsy API"
+          description: "Over 5% of requests to {{ $labels.endpoint }} returned 5xx status codes over the last 5 minutes."
+
+      - alert: ModelAutopsyHighLatency
+        expr: modelautopsy_http_request_latency_seconds > 2.0
+        for: 3m
+        labels:
+          severity: warning
+          tier: performance
+        annotations:
+          summary: "High API request latency detected"
+          description: "Endpoint {{ $labels.endpoint }} observed latency > 2.0 seconds."
+
+      - alert: ModelAutopsyDriftSurge
+        expr: increase(modelautopsy_drift_detections_total[1h]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          tier: mlops
+        annotations:
+          summary: "Surge in statistical drift events"
+          description: "More than 10 feature drift anomalies were flagged within the past hour."
+
+      - alert: ModelAutopsyRCAIncidentSurge
+        expr: increase(modelautopsy_rca_incidents_total[1h]) > 5
+        for: 5m
+        labels:
+          severity: critical
+          tier: reliability
+        annotations:
+          summary: "Multiple Root Cause Analysis incidents initiated"
+          description: "More than 5 severe reliability incidents opened within the past hour."

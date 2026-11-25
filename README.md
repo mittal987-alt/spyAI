@@ -167,6 +167,36 @@ npm run build
 | `/api/v1/llmops/hallucination/analyze` | `POST` | Sentence claim verification and citation checks |
 | `/api/v1/llmops/security/scan` | `POST` | Run automated adversarial red-team penetration test |
 | `/api/v1/llmops/cost/summary` | `GET` | Spend analytics by model, project, and budget alerts |
+| `/metrics` | `GET` | Prometheus/OpenMetrics telemetry exposition format |
+| `/health` | `GET` | System health check endpoint |
+
+---
+
+## 🐳 Containerization & DevOps (Phase 7)
+
+### Multi-Service Docker Compose Topology
+ModelAutopsy AI includes a complete containerized architecture with zero external runtime dependencies:
+- **FastAPI API**: Multi-stage minimal container (`Dockerfile`) running under non-root user `appuser` (UID 10001).
+- **React SPA Frontend**: Multi-stage Vite / TypeScript build served via hardened NGINX Alpine (`frontend/Dockerfile`, `frontend/nginx.conf`).
+- **PostgreSQL 16**: Persistent transactional database for registry, traces, and incident storage.
+- **Redis 7**: Distributed caching, message broker, and rate-limiting queue.
+- **Prometheus**: Automated telemetry scraper monitoring `/metrics` with production alerting rules (`prometheus/alert_rules.yml`).
+
+```bash
+# Start complete local development stack
+docker compose up -d
+
+# Deploy with production resource constraints and logging policies
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+```
+
+### Telemetry & Monitoring
+The `/metrics` endpoint exports standard Prometheus text format with zero external library overhead:
+- `modelautopsy_http_requests_total`: Request counts partitioned by method, endpoint group, and status code.
+- `modelautopsy_http_request_latency_seconds`: Endpoint latency tracking.
+- `modelautopsy_drift_detections_total`: Cumulative statistical drift anomalies.
+- `modelautopsy_rca_incidents_total`: Incident creation counters.
+- `modelautopsy_llm_tokens_total` & `modelautopsy_llm_cost_usd_total`: Token and cost spend telemetry.
 
 ---
 

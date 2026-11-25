@@ -142,7 +142,7 @@ class RateLimitMiddleware:
             return
 
         path = scope.get("path", "")
-        if path in ("/", "/health", "/docs", "/openapi.json"):
+        if path in ("/", "/health", "/docs", "/openapi.json", "/metrics"):
             await self.app(scope, receive, send)
             return
 
@@ -224,9 +224,12 @@ app.add_middleware(
 # Security headers (non-breaking — adds response headers only)
 from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.middleware.timing import TimingMiddleware
+from app.middleware.telemetry import PrometheusTelemetryMiddleware
+from app.core.telemetry import metrics_registry
 
 app.add_middleware(SecurityHeadersMiddleware, is_production=IS_PRODUCTION)
 app.add_middleware(TimingMiddleware)
+app.add_middleware(PrometheusTelemetryMiddleware)
 
 # v1 API router (new versioned endpoints, additive — does NOT remove old routes)
 from app.api.v1.router import v1_router  # noqa: E402
@@ -510,6 +513,15 @@ def health():
         "service": "ModelAutopsy AI",
         "version": app.version,
     }
+
+
+@app.get("/metrics", response_class=Response, include_in_schema=False)
+def prometheus_metrics():
+    """Prometheus OpenMetrics exposition endpoint for platform telemetry."""
+    return Response(
+        content=metrics_registry.export_openmetrics(),
+        media_type="text/plain; version=0.0.4; charset=utf-8",
+    )
 @app.post("/api/v1/datasets/profile")
 async def profile_uploaded_dataset(
     file: UploadFile = File(...),
