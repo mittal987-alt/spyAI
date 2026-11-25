@@ -58,7 +58,13 @@ def run_model_smoke_test(artifact_uri: str | Path | None = None) -> SmokeTestRes
 
     try:
         model = joblib.load(artifact_uri)
-        dummy_input = np.random.normal(0, 1, (10, 10))
+        n_features = 10
+        if hasattr(model, "n_features_in_"):
+            n_features = int(model.n_features_in_)
+        elif hasattr(model, "steps") and hasattr(model.steps[0][1], "n_features_in_"):
+            n_features = int(model.steps[0][1].n_features_in_)
+
+        dummy_input = np.random.normal(0, 1, (10, n_features))
         preds = model.predict(dummy_input)
         latency = round((time.perf_counter() - start) * 1000, 2)
         null_count = int(np.isnan(preds).sum()) if hasattr(preds, "__iter__") else 0

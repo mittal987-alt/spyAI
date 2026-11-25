@@ -15,6 +15,9 @@ Verifies:
 """
 from __future__ import annotations
 
+import concurrent.futures
+from pathlib import Path
+import joblib
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -275,6 +278,67 @@ def test_rollback_production_model():
     # Deployment history should show rollback
     deps = list_deployments(model_name="risk_scorer")
     assert any(d["status"] == "rolled_back" for d in deps)
+
+
+def test_concurrent_experiments_execution():
+    """Verify that multiple experiments can be trained concurrently without database locking."""
+    cfg1 = _make_config(seed=101, model_name="concurrent_m1")
+    cfg2 = _make_config(seed=202, model_name="concurrent_m2")
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+        f1 = executor.submit(train_candidate_model, cfg1)
+        f2 = executor.submit(train_candidate_model, cfg2)
+        res1 = f1.result()
+        res2 = f2.result()
+
+    assert res1["status"] == "completed"
+    assert res2["status"] == "completed"
+    assert res1["run_id"] != res2["run_id"]
+
+
+def test_artifact_persistence_and_inference_verification():
+    """Verify that persisted model artifacts can be loaded and produce valid predictions."""
+    cfg = _make_config(seed=42, model_name="persisted_model")
+    res = train_candidate_model(cfg)
+
+    assert res["artifact_uri"] is not None
+    assert Path(res["artifact_uri"]).exists()
+
+    loaded_model = joblib.load(res["artifact_uri"])
+    dummy_input = np.random.normal(0, 1, (5, 8))
+    preds = loaded_model.predict(dummy_input)
+    assert len(preds) == 5
+
+
+def test_rejected_candidate_lifecycle():
+    """Verify that an unsatisfactory candidate can be formally marked as rejected in the lifecycle registry."""
+    reg = register_model(name="loan_risk", version="v0.9-faulty", stage="development")
+    model_id = reg["model_id"]
+
+    updated = promote_model_lifecycle(model_id=model_id, target_stage="rejected", notes="Failed accuracy floor")
+    assert updated.target_stage == "rejected"
+
+
+def test_canary_smoke_test_with_actual_model_artifact():
+    """Execute smoke test on real serialized artifact to verify deserialization and latency."""
+    cfg = _make_config(seed=999, model_name="canary_model")
+    run_res = train_candidate_model(cfg)
+
+    smoke = run_model_smoke_test(run_res["artifact_uri"])
+    assert smoke.passed is True
+    assert smoke.output_shape_valid is True
+    assert smoke.latency_ms > 0
+    assert smoke.null_output_count == 0
+
+
+def test_failed_training_on_invalid_hyperparameters():
+    """Verify that invalid hyperparameter values trigger safe failure recording instead of crashing."""
+    bad_cfg = _make_config(model_name="failing_model")
+    bad_cfg.hyperparameters.regularization_c = -5.0  # Invalid for LogisticRegression
+
+    res = train_candidate_model(bad_cfg)
+    assert res["status"] == "failed"
+    assert res["error_message"] is not None
 
 
 # -----------------------------------------------------------------------------

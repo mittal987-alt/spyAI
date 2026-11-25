@@ -20,7 +20,7 @@ from app.config import PROJECT_ROOT
 logger = logging.getLogger(__name__)
 
 REGISTRY_DB_PATH = PROJECT_ROOT / "model_registry.db"
-VALID_STAGES = {"development", "staging", "production", "archived"}
+VALID_STAGES = {"development", "staging", "production", "archived", "rejected"}
 
 
 def _resolve_path(db_path: str | Path | None = None) -> Path:
