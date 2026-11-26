@@ -199,4 +199,13 @@ export const diagnosticModules: DiagnosticModuleItem[] = [
     icon: FileSpreadsheet,
     category: "models",
   },
+  {
+    id: "telemetry",
+    href: "#telemetry",
+    title: "Prometheus Telemetry & DevOps",
+    description: "Live OpenMetrics stream, Docker microservice topology, and real-time threshold alert evaluator.",
+    icon: Activity,
+    category: "overview",
+    badge: "Phase 7 & 8",
+  },
 ];

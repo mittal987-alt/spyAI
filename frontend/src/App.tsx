@@ -1,22 +1,11 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
 import {
-  Activity,
-  AlertTriangle,
-  Boxes,
-  CheckCircle2,
-  Cpu,
-  FileSpreadsheet,
-  FlaskConical,
-  LayoutGrid,
-  Network,
-  RefreshCw,
-  Shield,
-  X,
-} from "lucide-react";
+  Activity, AlertTriangle, Boxes,
+  CheckCircle2, Cpu, FileSpreadsheet,
+  FlaskConical, Gauge, LayoutGrid, Network, RefreshCw, Shield, X,
+}  from "lucide-react";
 import {
-  CartesianGrid,
-  Line,
-  LineChart,
+  CartesianGrid, Line,LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -60,8 +49,9 @@ import RCAWorkspace from "./components/RCAWorkspace";
 import MultiAgentCenter from "./components/MultiAgentCenter";
 import ExperimentCenter from "./components/ExperimentCenter";
 import LLMOpsCenter from "./components/LLMOpsCenter";
+import TelemetryCenter from "./components/TelemetryCenter";
 
-type MainTab = "overview" | "rag" | "drift" | "safety" | "models" | "rca" | "agents" | "recovery" | "llmops";
+type MainTab = "overview" | "rag" | "drift" | "safety" | "models" | "rca" | "agents" | "recovery" | "llmops" | "telemetry";
 
 const humanTabs: { id: MainTab; label: string; icon: typeof LayoutGrid; subtitle: string }[] = [
   {
@@ -117,6 +107,12 @@ const humanTabs: { id: MainTab; label: string; icon: typeof LayoutGrid; subtitle
     label: "LLMOps & Reliability",
     icon: Cpu,
     subtitle: "Multi-provider traces, prompt studio, golden regressions, hallucination engine and cost intelligence",
+  },
+  {
+    id: "telemetry",
+    label: "DevOps & Telemetry",
+    icon: Gauge,
+    subtitle: "Real-time Prometheus OpenMetrics stream, microservice topology & alerting",
   },
 ];
 
@@ -313,6 +309,9 @@ export default function App() {
       case "export-report":
         setActiveTab("models");
         setModelsSubTab("export");
+        break;
+      case "telemetry":
+        setActiveTab("telemetry");
         break;
       default:
         setActiveTab("overview");
@@ -899,6 +898,17 @@ export default function App() {
           <div className="space-y-6">
             <section id="llmops-center" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
               <LLMOpsCenter />
+            </section>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 10: DEVOPS & TELEMETRY (PHASE 7 & 8)                       */}
+        {/* ============================================================== */}
+        {activeTab === "telemetry" && (
+          <div className="space-y-6">
+            <section id="telemetry-center" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <TelemetryCenter />
             </section>
           </div>
         )}

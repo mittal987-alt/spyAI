@@ -329,3 +329,19 @@ export async function clearVectorStore(): Promise<boolean> {
   );
   return response.data.cleared;
 }
+
+// -------------------------------------------------------------
+// System Health & Prometheus Telemetry (Phase 7 & 8)
+// -------------------------------------------------------------
+export async function getSystemHealth(): Promise<{ status: string; service: string; version: string }> {
+  const response = await api.get("/health");
+  return response.data;
+}
+
+export async function getPrometheusMetrics(): Promise<string> {
+  const response = await api.get<string>("/metrics", {
+    responseType: "text",
+    headers: { Accept: "text/plain" },
+  });
+  return response.data;
+}
