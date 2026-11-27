@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useMemo } from "react";
 import {
   Activity, AlertTriangle, Boxes,
   CheckCircle2, Cpu, FileSpreadsheet,
-  FlaskConical, Gauge, LayoutGrid, Network, RefreshCw, Shield, X,
+  FlaskConical, Gauge, LayoutGrid, Lock, Network, RefreshCw, Shield, X,
 }  from "lucide-react";
 import {
   CartesianGrid, Line,LineChart,
@@ -50,8 +50,9 @@ import MultiAgentCenter from "./components/MultiAgentCenter";
 import ExperimentCenter from "./components/ExperimentCenter";
 import LLMOpsCenter from "./components/LLMOpsCenter";
 import TelemetryCenter from "./components/TelemetryCenter";
+import AuthCenter from "./components/AuthCenter";
 
-type MainTab = "overview" | "rag" | "drift" | "safety" | "models" | "rca" | "agents" | "recovery" | "llmops" | "telemetry";
+type MainTab = "overview" | "rag" | "drift" | "safety" | "models" | "rca" | "agents" | "recovery" | "llmops" | "telemetry" | "auth";
 
 const humanTabs: { id: MainTab; label: string; icon: typeof LayoutGrid; subtitle: string }[] = [
   {
@@ -113,6 +114,12 @@ const humanTabs: { id: MainTab; label: string; icon: typeof LayoutGrid; subtitle
     label: "DevOps & Telemetry",
     icon: Gauge,
     subtitle: "Real-time Prometheus OpenMetrics stream, microservice topology & alerting",
+  },
+  {
+    id: "auth",
+    label: "Auth & Security",
+    icon: Lock,
+    subtitle: "JWT authentication, Role-Based Access Control, and cryptographic audit ledger",
   },
 ];
 
@@ -909,6 +916,17 @@ export default function App() {
           <div className="space-y-6">
             <section id="telemetry-center" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
               <TelemetryCenter />
+            </section>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 11: AUTH & RBAC (PHASE 9)                                  */}
+        {/* ============================================================== */}
+        {activeTab === "auth" && (
+          <div className="space-y-6">
+            <section id="auth-center" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <AuthCenter />
             </section>
           </div>
         )}

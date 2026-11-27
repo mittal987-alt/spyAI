@@ -268,6 +268,14 @@ from app.llmops.observability import initialize_llmops_db as _init_llmops_db  # 
 _init_llmops_db()
 app.include_router(llmops_router)
 
+# -------------------------------------------------------------------
+# Phase 9 — Enterprise Authentication, RBAC & Cryptographic Audit Logs
+# -------------------------------------------------------------------
+from app.auth.router import router as auth_router  # noqa: E402
+from app.auth.store import initialize_auth_db as _init_auth_db  # noqa: E402
+_init_auth_db()
+app.include_router(auth_router)
+
 # Optional API Key Authentication dependency
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
