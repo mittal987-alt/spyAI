@@ -167,8 +167,37 @@ npm run build
 | `/api/v1/llmops/hallucination/analyze` | `POST` | Sentence claim verification and citation checks |
 | `/api/v1/llmops/security/scan` | `POST` | Run automated adversarial red-team penetration test |
 | `/api/v1/llmops/cost/summary` | `GET` | Spend analytics by model, project, and budget alerts |
+| `/api/v1/auth/login` | `POST` | Authenticate with username & password, returns JWT token pair |
+| `/api/v1/auth/me` | `GET` | Get authenticated user profile and active RBAC role |
+| `/api/v1/auth/audit` | `GET` | Query tamper-evident cryptographic audit ledger |
+| `/api/v1/auth/audit/verify` | `POST` | Cryptographically verify SHA-256 audit ledger hash chain |
+| `/api/v1/realtime/status` | `GET` | Active WebSocket connections, topic channels, and metrics |
+| `/ws/live` | `WebSocket` | Real-time platform stream: drift alerts, telemetry, system events |
+| `/ws/agent/{session_id}` | `WebSocket` | Dedicated LangGraph agent thought stream & approval notifications |
+| `/ws/training/{run_id}` | `WebSocket` | Real-time candidate retraining progress & validation metrics |
 | `/metrics` | `GET` | Prometheus/OpenMetrics telemetry exposition format |
 | `/health` | `GET` | System health check endpoint |
+
+---
+
+## ⚡ Real-Time WebSocket Streaming Engine (Phase 10)
+
+ModelAutopsy AI provides high-throughput, bidirectional WebSocket channels for mission-critical monitoring:
+- **Live Platform Stream (`/ws/live`)**: Subscribable broadcast channel pushing statistical drift alerts, system toasts, and live telemetry without polling.
+- **LangGraph Agent Thought Stream (`/ws/agent/{session_id}`)**: Streams multi-agent reasoning steps, active node transitions, tool calls, and human-in-the-loop interruption gates in real time.
+- **Retraining Progress Stream (`/ws/training/{run_id}`)**: Real-time progress bars reporting epoch-by-epoch training loss, validation accuracy, and canary smoke test milestones.
+
+---
+
+## 🔐 Enterprise Authentication & RBAC (Phase 9)
+
+- **Pure-Python JWT & PBKDF2**: Zero external cryptographic dependencies. HMAC-SHA256 JWT tokens with 100k iteration PBKDF2 password hashing.
+- **Role-Based Access Control**:
+  - `Admin`: Full cluster governance, user management, audit verification.
+  - `MLOps Engineer`: Model registry deployment, candidate retraining, automated recovery.
+  - `LLM Evaluator`: Prompt engineering, RAG benchmark suites, red-team penetration testing.
+  - `Viewer`: Read-only access across diagnostics, dashboards, and metrics.
+- **Cryptographic Chained Audit Ledger**: Every consequential action (deployment, rollback, approval) is hashed in an immutable SHA-256 chain linked to the Genesis block. Tamper detection verified at `/api/v1/auth/audit/verify`.
 
 ---
 

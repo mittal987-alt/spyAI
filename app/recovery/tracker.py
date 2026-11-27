@@ -222,6 +222,9 @@ def get_run(run_id: str, db_path: Path | None = None) -> dict[str, Any] | None:
         return d
 
 
+get_experiment_run = get_run
+
+
 def list_runs(
     experiment_id: str | None = None,
     model_name: str | None = None,

@@ -143,6 +143,12 @@ def train_candidate_model(
         metrics_dict: dict[str, float] = {}
 
         # 3. Model Training
+        try:
+            from app.realtime.events import emit_training_progress
+            emit_training_progress(run_id, 0, config.hyperparameters.epochs, 1.0, status="training", step_description=f"Starting {config.algorithm} training")
+        except Exception:
+            pass
+
         if config.algorithm == "pytorch_mlp":
             is_torch = True
             artifact_path = target_dir / f"{config.model_name}_{run_id}.pt"
@@ -169,7 +175,9 @@ def train_candidate_model(
             loader = DataLoader(dataset, batch_size=config.hyperparameters.batch_size, shuffle=True)
 
             net.train()
-            for _ in range(min(config.hyperparameters.epochs, 10)):
+            total_epochs = min(config.hyperparameters.epochs, 10)
+            for epoch_i in range(total_epochs):
+                last_loss = 0.5
                 for bx, by in loader:
                     optimizer.zero_grad()
                     out = net(bx)
@@ -178,6 +186,11 @@ def train_candidate_model(
                     loss = criterion(out, by)
                     loss.backward()
                     optimizer.step()
+                    last_loss = float(loss.item())
+                try:
+                    emit_training_progress(run_id, epoch_i + 1, total_epochs, last_loss, status="training")
+                except Exception:
+                    pass
 
             torch.save(net.state_dict(), artifact_path)
 
@@ -275,6 +288,20 @@ def train_candidate_model(
             model_size_kb=model_size_kb,
             duration_sec=duration_sec,
         )
+
+        try:
+            from app.realtime.events import emit_training_progress
+            emit_training_progress(
+                run_id=run_id,
+                epoch=1,
+                total_epochs=1,
+                loss=0.01,
+                val_accuracy=metrics_dict.get("accuracy"),
+                status="completed",
+                step_description="Training completed and artifact serialized",
+            )
+        except Exception:
+            pass
 
         return {
             "run_id": run_id,

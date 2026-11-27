@@ -208,4 +208,13 @@ export const diagnosticModules: DiagnosticModuleItem[] = [
     category: "overview",
     badge: "Phase 7 & 8",
   },
+  {
+    id: "streaming",
+    href: "#streaming",
+    title: "Real-Time WebSocket Streaming",
+    description: "Live LangGraph agent reasoning, candidate retraining progress, and instant drift push alerts.",
+    icon: Activity,
+    category: "overview",
+    badge: "Phase 10",
+  },
 ];

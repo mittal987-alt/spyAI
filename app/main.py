@@ -276,6 +276,12 @@ from app.auth.store import initialize_auth_db as _init_auth_db  # noqa: E402
 _init_auth_db()
 app.include_router(auth_router)
 
+# -------------------------------------------------------------------
+# Phase 10 — Real-Time WebSocket Streaming Engine
+# -------------------------------------------------------------------
+from app.realtime.router import router as realtime_router  # noqa: E402
+app.include_router(realtime_router)
+
 # Optional API Key Authentication dependency
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 

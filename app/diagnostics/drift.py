@@ -244,6 +244,19 @@ def detect_feature_drift(
         else:
             severity = "low"
 
+        if drift_detected and severity in ("high", "medium"):
+            try:
+                from app.realtime.events import emit_drift_alert
+                emit_drift_alert(
+                    model_name="production_model",
+                    feature=str(item["feature"]),
+                    drift_score=float(effect_size),
+                    p_value=float(adjusted_p),
+                    severity=severity,
+                )
+            except Exception:
+                pass
+
         results.append({
             **item,
             "adjusted_p_value": float(adjusted_p),

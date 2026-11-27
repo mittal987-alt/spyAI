@@ -175,6 +175,12 @@ def create_and_run_workflow(
     # Save initial state in persistent store
     save_workflow_state(session_id, initial_state)
 
+    try:
+        from app.realtime.events import emit_agent_state_update, emit_agent_thought
+        emit_agent_state_update(session_id, "planning", "supervisor", plan=initial_state.get("plan"))
+    except Exception:
+        pass
+
     graph = get_compiled_graph()
     config = {"configurable": {"thread_id": session_id}}
 
@@ -189,12 +195,36 @@ def create_and_run_workflow(
             append_execution_log(session_id, log)
 
         save_workflow_state(session_id, final_state)
+
+        try:
+            emit_agent_state_update(
+                session_id,
+                final_state.get("status", "completed"),
+                final_state.get("current_agent", "supervisor"),
+                plan=final_state.get("plan"),
+                human_approval_required=bool(final_state.get("pending_approval")),
+                approval_details=final_state.get("pending_approval"),
+            )
+            for log in final_state.get("execution_logs", []):
+                emit_agent_thought(
+                    session_id,
+                    log.get("agent_role", "supervisor"),
+                    log.get("message", ""),
+                    node=log.get("action"),
+                )
+        except Exception:
+            pass
+
         return final_state
     except Exception as exc:
         logger.exception("Error during multi-agent graph execution for session %s", session_id)
         initial_state["status"] = "failed"
         initial_state["error"] = str(exc)
         save_workflow_state(session_id, initial_state)
+        try:
+            emit_agent_state_update(session_id, "failed", "supervisor")
+        except Exception:
+            pass
         return initial_state
 
 
@@ -253,6 +283,22 @@ def approve_and_resume_workflow(
     try:
         resumed_state = graph.invoke(current_state, config=config)
         save_workflow_state(session_id, resumed_state)
+        try:
+            from app.realtime.events import emit_agent_state_update, emit_agent_thought
+            emit_agent_state_update(
+                session_id,
+                resumed_state.get("status", "completed"),
+                resumed_state.get("current_agent", "supervisor"),
+            )
+            for log in resumed_state.get("execution_logs", []):
+                emit_agent_thought(
+                    session_id,
+                    log.get("agent_role", "supervisor"),
+                    log.get("message", ""),
+                    node=log.get("action"),
+                )
+        except Exception:
+            pass
         return resumed_state
     except Exception as exc:
         logger.exception("Error resuming workflow %s", session_id)

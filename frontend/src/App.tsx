@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useMemo } from "react";
 import {
   Activity, AlertTriangle, Boxes,
   CheckCircle2, Cpu, FileSpreadsheet,
-  FlaskConical, Gauge, LayoutGrid, Lock, Network, RefreshCw, Shield, X,
+  FlaskConical, Gauge, LayoutGrid, Lock, Network, Radio, RefreshCw, Shield, X,
 }  from "lucide-react";
 import {
   CartesianGrid, Line,LineChart,
@@ -51,8 +51,9 @@ import ExperimentCenter from "./components/ExperimentCenter";
 import LLMOpsCenter from "./components/LLMOpsCenter";
 import TelemetryCenter from "./components/TelemetryCenter";
 import AuthCenter from "./components/AuthCenter";
+import LiveStreamingConsole from "./components/LiveStreamingConsole";
 
-type MainTab = "overview" | "rag" | "drift" | "safety" | "models" | "rca" | "agents" | "recovery" | "llmops" | "telemetry" | "auth";
+type MainTab = "overview" | "rag" | "drift" | "safety" | "models" | "rca" | "agents" | "recovery" | "llmops" | "telemetry" | "auth" | "streaming";
 
 const humanTabs: { id: MainTab; label: string; icon: typeof LayoutGrid; subtitle: string }[] = [
   {
@@ -120,6 +121,12 @@ const humanTabs: { id: MainTab; label: string; icon: typeof LayoutGrid; subtitle
     label: "Auth & Security",
     icon: Lock,
     subtitle: "JWT authentication, Role-Based Access Control, and cryptographic audit ledger",
+  },
+  {
+    id: "streaming",
+    label: "Live Stream",
+    icon: Radio,
+    subtitle: "Real-time WebSocket streaming for agent reasoning, candidate retraining & drift alerts",
   },
 ];
 
@@ -319,6 +326,9 @@ export default function App() {
         break;
       case "telemetry":
         setActiveTab("telemetry");
+        break;
+      case "streaming":
+        setActiveTab("streaming");
         break;
       default:
         setActiveTab("overview");
@@ -927,6 +937,17 @@ export default function App() {
           <div className="space-y-6">
             <section id="auth-center" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
               <AuthCenter />
+            </section>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 12: REAL-TIME WEBSOCKET STREAMING (PHASE 10)               */}
+        {/* ============================================================== */}
+        {activeTab === "streaming" && (
+          <div className="space-y-6">
+            <section id="streaming-console" className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+              <LiveStreamingConsole />
             </section>
           </div>
         )}
